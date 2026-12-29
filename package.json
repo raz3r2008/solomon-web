@@ -1,0 +1,47 @@
+{
+  "name": "solomon-web",
+  "version": "1.0.0",
+  "description": "Solomon desktop assistant with local calendar alarms and AI tools",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "build": {
+    "appId": "com.solomon.assistant",
+    "productName": "Solomon",
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "YOUR_GITHUB_USER",
+        "repo": "YOUR_REPO"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "docx": "^9.22.0",
+    "dotenv": "^18.0.10",
+    "electron-updater": "^6.8.11",
+    "exceljs": "^4.4.0",
+    "pdf-lib": "^1.17.1",
+    "pdf-parse": "^2.4.5",
+    "playwright": "^1.66.1",
+    "pptxgenjs": "^4.0.1"
+  }
+}

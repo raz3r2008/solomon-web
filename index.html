@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solomon AI</title>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  /* Gemini-inspired Light Theme */
+  --bg: #f8fafd;
+  --surface: #ffffff;
+  --surface-soft: #f0f4f9;
+  --surface-elevated: #e9eef6;
+  --border: #dde3ea;
+  --text: #1f1f1f;
+  --muted: #5f6368;
+  --accent: #1a73e8;
+  --accent-hover: #1557b0;
+  --gemini-grad: linear-gradient(135deg, #4285f4 0%, #9b72cb 55%, #d96570 100%);
+  --gemini-soft: rgba(26, 115, 232, 0.10);
+  --user-bubble: #e8f0fe;
+  --user-text: #0b3c78;
+  --user-border: #c2d7fc;
+  --sidebar: #f0f4f9;
+  --header-bg: rgba(248, 250, 253, 0.85);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 8px 28px rgba(16, 24, 40, 0.08);
+  --danger: #d93025;
+}
+
+body.dark {
+  /* Gemini-inspired Dark Theme */
+  --bg: #131314;
+  --surface: #1e1f20;
+  --surface-soft: #282a2c;
+  --surface-elevated: #333537;
+  --border: #3c4043;
+  --text: #e3e3e3;
+  --muted: #9aa0a6;
+  --accent: #8ab4f8;
+  --accent-hover: #aecbfa;
+  --gemini-grad: linear-gradient(135deg, #669df6 0%, #c58af9 55%, #f28b82 100%);
+  --gemini-soft: rgba(138, 180, 248, 0.14);
+  --user-bubble: #2b3a4a;
+  --user-text: #e8f0fe;
+  --user-border: #3f5773;
+  --sidebar: #1e1f20;
+  --header-bg: rgba(19, 19, 20, 0.85);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --danger: #f28b82;
+}
+
+body {
+  margin: 0;
+  font-family: "Google Sans", Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+button, input, textarea { font: inherit; }
+
+button {
+  background: var(--accent);
+  border: 0;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  transition: background 0.18s, transform 0.18s, opacity 0.18s, box-shadow 0.18s;
+}
+
+body.dark button:not(.secondary):not(.danger):not(.viewer-close) {
+  color: #0b192c;
+}
+
+button:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+button:active { transform: scale(0.98); }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+  transform: none;
+}
+
+button.secondary {
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+button.secondary:hover { background: var(--surface-elevated); }
+
+button.danger {
+  background: rgba(217, 48, 37, 0.12);
+  color: var(--danger);
+  border: 1px solid rgba(217, 48, 37, 0.28);
+}
+
+button.danger:hover { background: rgba(217, 48, 37, 0.2); }
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.theme-toggle:hover { background: var(--surface-elevated); }
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 2px 10px 30px;
+  background: var(--gemini-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo span {
+  background: var(--gemini-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  margin: 3px 0;
+  border-radius: 999px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.18s, color 0.18s;
+}
+
+.nav:hover {
+  background: var(--surface-elevated);
+  color: var(--text);
+}
+
+.nav.active {
+  background: var(--gemini-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.status {
+  margin: auto 10px 6px;
+  color: #1e8e5a;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.dark .status { color: #6dd58c; }
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg);
+}
+
+header {
+  flex-shrink: 0;
+  padding: 15px 28px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: var(--header-bg);
+  backdrop-filter: blur(12px);
+}
+
+.header-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+header strong { font-size: 15px; }
+header small { color: var(--muted); font-size: 12px; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chat {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 32px 8%;
+}
+
+.welcome {
+  text-align: center;
+  margin: 68px auto 40px;
+  max-width: 620px;
+}
+
+.avatar {
+  width: 70px;
+  height: 70px;
+  border-radius: 24px;
+  background: var(--gemini-grad);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  margin: 0 auto 20px;
+  box-shadow: var(--shadow-md);
+}
+
+h1 {
+  font-size: 34px;
+  margin: 8px 0;
+  letter-spacing: -0.9px;
+  background: var(--gemini-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.messages { max-width: 860px; margin: auto; }
+
+.message {
+  padding: 16px 20px;
+  border-radius: 20px;
+  margin: 14px 0;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14.5px;
+}
+
+.user {
+  background: var(--user-bubble);
+  color: var(--user-text);
+  margin-left: auto;
+  max-width: 78%;
+  border: 1px solid var(--user-border);
+  border-bottom-right-radius: 6px;
+}
+
+.bot {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  max-width: 96%;
+  box-shadow: var(--shadow-sm);
+  border-bottom-left-radius: 6px;
+}
+
+.bot a { color: var(--accent); }
+
+.bottom {
+  flex-shrink: 0;
+  padding: 12px 8% 24px;
+  background: linear-gradient(transparent, var(--bg) 32%);
+}
+
+.inputbox {
+  max-width: 820px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 8px 8px 8px 20px;
+  box-shadow: var(--shadow-md);
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.inputbox:focus-within {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--gemini-soft), var(--shadow-md);
+}
+
+#prompt {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-size: 14.5px;
+  padding: 9px 4px;
+}
+
+#prompt::placeholder { color: var(--muted); }
+
+.note {
+  text-align: center;
+  color: var(--muted);
+  font-size: 11.5px;
+  margin-top: 10px;
+}
+
+.source-date {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.photo-heading {
+  font-weight: 650;
+  color: var(--accent);
+  margin: 18px 0 12px;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.photo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  min-width: 0;
+  padding: 0;
+}
+
+.photo-card img {
+  width: 100%;
+  height: 215px;
+  object-fit: contain;
+  display: block;
+  background: var(--surface-soft);
+  cursor: zoom-in;
+}
+
+.photo-info { display: none !important; }
+
+/* VIDEO GALLERY */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+}
+
+.video-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+.video-thumb-wrap {
+  position: relative;
+  width: 100%;
+  height: 175px;
+  background: #101216;
+}
+
+.video-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-duration {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.video-play-badge {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 28px;
+  background: rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.video-card:hover .video-play-badge { opacity: 1; }
+
+.video-meta {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.video-title {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.video-sub {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* IMAGE VIEWER & CONTEXT MENU */
+.image-viewer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(12, 14, 19, 0.94);
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+.image-viewer.active { display: flex; }
+
+.image-viewer img {
+  max-width: 90%;
+  max-height: 82vh;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.viewer-close {
+  position: absolute;
+  top: 20px;
+  right: 25px;
+  font-size: 22px;
+  cursor: pointer;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.viewer-download {
+  position: absolute;
+  bottom: 22px;
+}
+
+.image-context-menu {
+  display: none;
+  position: fixed;
+  z-index: 10001;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+  min-width: 190px;
+  box-shadow: var(--shadow-md);
+}
+
+.image-context-menu button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.image-context-menu button:hover {
+  background: var(--gemini-soft);
+  color: var(--accent);
+  transform: none;
+}
+
+/* OFFICE ATTACHMENTS */
+.office-attachment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 470px;
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.office-icon {
+  width: 43px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.office-word { background: #185ABD; }
+.office-excel { background: #107C41; }
+.office-powerpoint { background: #D04423; }
+.office-pdf { background: #E5252A; font-size: 13px; }
+
+.office-file-info { flex: 1; min-width: 0; }
+.office-file-name { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+.office-file-type { color: var(--muted); font-size: 11px; margin-top: 4px; }
+.office-download { padding: 8px 14px; font-size: 11.5px; white-space: nowrap; }
+
+/* CALENDAR / SCHEDULER PANEL */
+.calendar-panel {
+  display: none;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px 5%;
+}
+
+.calendar-panel.active { display: block; }
+
+.cal-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.cal-nav, .cal-color-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cal-nav h2 {
+  margin: 0 6px;
+  font-size: 18px;
+  min-width: 160px;
+  text-align: center;
+}
+
+.cal-color-tools label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cal-pinned-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+
+.cal-box-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.cal-pinned-list {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.cal-pin-chip {
+  background: var(--surface-soft);
+  border: 1px solid #f59e0b;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+
+.cal-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.cal-board {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.cal-weekdays, .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-weekdays {
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.cal-cell {
+  min-height: 82px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 7px;
+  cursor: pointer;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.cal-cell:hover { transform: translateY(-1px); }
+.cal-cell.selected { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal-cell.muted { opacity: 0.45; }
+.cal-cell-dots {
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-side {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cal-side h3 { margin: 0; font-size: 15px; }
+
+.cal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-form input[type="text"],
+.cal-form input[type="date"],
+.cal-form input[type="time"],
+.cal-form textarea,
+.cal-note-edit {
+  width: 100%;
+  background: var(--surface-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 13px;
+  outline: none;
+}
+
+.cal-form input:focus,
+.cal-form textarea:focus,
+.cal-note-edit:focus {
+  border-color: var(--accent);
+}
+
+.cal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cal-inline-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-event-card {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cal-event-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cal-event-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cal-event-actions button {
+  padding: 6px 11px;
+  font-size: 11.5px;
+}
+
+/* IN-APP ALARM MODAL */
+.cal-alarm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10020;
+}
+
+.cal-alarm-backdrop[hidden] { display: none; }
+
+.cal-alarm-card {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  width: min(420px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow-md);
+}
+
+.cal-alarm-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.cal-alarm-card h3 { margin: 0; font-size: 20px; }
+.cal-alarm-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.cal-alarm-note { white-space: pre-wrap; }
+
+.cal-alarm-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .cal-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 650px) {
+  .sidebar { width: 64px; padding: 15px 6px; }
+  .logo { font-size: 0; margin: 5px auto 30px; }
+  .logo::first-letter { font-size: 22px; }
+  .nav { justify-content: center; padding: 12px 5px; font-size: 0; }
+  .nav-icon { font-size: 17px; }
+  .status { font-size: 0; }
+  header { padding: 14px; }
+  header small { display: none; }
+  .chat { padding: 16px; }
+  .bottom { padding: 12px; }
+  .photo-grid, .video-grid { grid-template-columns: 1fr; }
+  .calendar-panel { padding: 16px 12px; }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+  <div class="logo">✦ <span>SOLOMON</span></div>
+
+  <div class="nav active" id="newChatButton">
+    <span class="nav-icon">💬</span> New Chat
+  </div>
+
+  <div class="nav" id="calendarButton">
+    <span class="nav-icon">▦</span> Calendar
+  </div>
+
+  <div class="status">● Assistant interface ready</div>
+</aside>
+
+<main class="main">
+
+<header>
+  <div class="header-title">
+    <strong id="headerTitle">Solomon Assistant</strong>
+    <small id="headerSubtitle">Personal AI Assistant</small>
+  </div>
+  <div class="header-actions">
+    <button class="theme-toggle" id="themeToggle" type="button" title="Switch Light / Dark Mode">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+  </div>
+</header>
+
+<section class="chat" id="chat">
+  <div class="welcome" id="welcome">
+    <div class="avatar">✦</div>
+    <h1>Hello, I'm Solomon.</h1>
+    <p>Your personal AI assistant. How can I help you today?</p>
+  </div>
+
+  <div class="messages" id="messages"></div>
+</section>
+
+<!-- CALENDAR SCHEDULER PANEL -->
+<section class="calendar-panel" id="calendarPanel">
+  <div class="cal-wrap">
+    <div class="cal-topbar">
+      <div class="cal-nav">
+        <button id="calPrevBtn" class="secondary" type="button">◀</button>
+        <h2 id="calMonthLabel">Month</h2>
+        <button id="calNextBtn" class="secondary" type="button">▶</button>
+        <button id="calTodayBtn" class="secondary" type="button">Today</button>
+      </div>
+      <div class="cal-color-tools">
+        <label>
+          <input id="calMonFriRedToggle" type="checkbox" checked />
+          Mon–Fri Red
+        </label>
+        <label>
+          Day Color:
+          <input id="calDayColorPicker" type="color" value="#ef4444" />
+        </label>
+        <button id="calClearDayColorBtn" class="secondary" type="button">Reset Day</button>
+      </div>
+    </div>
+
+    <div class="cal-pinned-box">
+      <div class="cal-box-title">📌 Pinned</div>
+      <div id="calPinnedList" class="cal-pinned-list"></div>
+    </div>
+
+    <div class="cal-layout">
+      <div class="cal-board">
+        <div class="cal-weekdays">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div id="calGrid" class="cal-grid"></div>
+      </div>
+
+      <div class="cal-side">
+        <h3 id="calSelectedLabel">Selected Date</h3>
+        <form id="calEventForm" class="cal-form">
+          <input id="calTitleInput" type="text" placeholder="Event title..." required />
+          <div class="cal-row">
+            <input id="calDateInput" type="date" required />
+            <input id="calTimeInput" type="time" value="09:00" required />
+          </div>
+          <textarea id="calNoteInput" rows="3" placeholder="Note / details..."></textarea>
+          <label class="cal-inline-check">
+            <input id="calPinInput" type="checkbox" /> Pin to top
+          </label>
+          <label class="cal-inline-check">
+            <input id="calAlarmInput" type="checkbox" checked /> Alarm enabled
+          </label>
+          <button type="submit">Add to Calendar</button>
+        </form>
+
+        <div id="calDayEvents" class="cal-events"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="bottom">
+  <div class="inputbox">
+    <input id="prompt" placeholder="Message Solomon...">
+    <button id="sendButton" onclick="sendMessage()">Send ➤</button>
+  </div>
+  <div class="note">Solomon AI · Powered by local Ollama &amp; free web tools</div>
+</div>
+
+</main>
+
+<!-- In-App Alarm Modal -->
+<div id="calAlarmModal" class="cal-alarm-backdrop" hidden>
+  <div class="cal-alarm-card">
+    <div class="cal-alarm-badge">⏰ ALARM</div>
+    <h3 id="calAlarmTitle">Event</h3>
+    <p id="calAlarmMeta"></p>
+    <p id="calAlarmNote" class="cal-alarm-note"></p>
+    <div class="cal-alarm-actions">
+      <button id="calSnooze5Btn" class="secondary" type="button">Snooze 5m</button>
+      <button id="calSnooze10Btn" class="secondary" type="button">Snooze 10m</button>
+      <button id="calDismissBtn" type="button">Dismiss</button>
+    </div>
+  </div>
+</div>
+
+<div class="image-viewer" id="imageViewer">
+  <button class="viewer-close" id="viewerClose">✕</button>
+  <img id="viewerImage" src="" alt="Image preview">
+  <button class="viewer-download" id="viewerDownload">⬇ Download Image</button>
+</div>
+
+<div class="image-context-menu" id="imageContextMenu">
+  <button id="contextZoom">⌕ Zoom Image</button>
+  <button id="contextDownload">⬇ Download Image</button>
+  <button id="contextSource">🌐 Open Image Source</button>
+  <button id="contextCopy">🔗 Copy Image Link</button>
+</div>
+
+<script>
+// ========================================
+// GEMINI THEME TOGGLE (LIGHT / DARK)
+// ========================================
+
+const THEME_STORAGE_KEY = "solomon_theme";
+const themeToggle = document.getElementById("themeToggle");
+const themeIcon = document.getElementById("themeIcon");
+const themeLabel = document.getElementById("themeLabel");
+
+function applyTheme(mode) {
+  const isDark = mode === "dark";
+  document.body.classList.toggle("dark", isDark);
+
+  if (themeIcon) themeIcon.textContent = isDark ? "☀️" : "🌙";
+  if (themeLabel) themeLabel.textContent = isDark ? "Light Mode" : "Dark Mode";
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, mode);
+  } catch {}
+}
+
+function initTheme() {
+  let saved = null;
+  try {
+    saved = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {}
+
+  if (saved === "dark" || saved === "light") {
+    applyTheme(saved);
+    return;
+  }
+
+  const prefersDark =
+    window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+  applyTheme(prefersDark ? "dark" : "light");
+}
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const nextMode = document.body.classList.contains("dark") ? "light" : "dark";
+    applyTheme(nextMode);
+  });
+}
+
+initTheme();
+
+
+// ========================================
+// CONVERSATION HISTORY
+// ========================================
+
+let conversationHistory = [];
+
+function resetConversation() {
+  conversationHistory = [];
+
+  document.getElementById("messages").innerHTML = "";
+  document.getElementById("welcome").style.display = "block";
+  document.getElementById("prompt").value = "";
+  document.getElementById("chat").scrollTop = 0;
+
+  closeImageViewer();
+  hideImageContextMenu();
+}
+
+
+// ========================================
+// DETECT WEB SEARCH
+// ========================================
+
+function needsWebSearch(message) {
+  const text = String(message || "").trim();
+  if (!text) return false;
+
+  const explicitSearch =
+    /\b(search|web search|hanapin|hanap\w*|maghanap|i-search|internet search|research online)\b/i;
+
+  const currentInformation =
+    /\b(latest|newest|recent|current|currently|today|tonight|yesterday|tomorrow|this week|this month|this year|breaking|news|updates?|updated|ngayon|kamakailan|bagong balita|pinakabago|kasalukuyan|sa ngayon|presyo ngayon|current price|live)\b/i;
+
+  const detailedResearch =
+    /\b(complete|completely|comprehensive|full details|full profile|in detail|detailed|deep dive|thorough|entire history|complete history|background|timeline|chronology|kumpletuhin|kumpleto|buong detalye|detalyado|kasaysayan|history|historical|appearances|abilities|technology|armor|achievements|legacy|origins|origin|development|evolution)\b/i;
+
+  const factChecking =
+    /\b(fact[\s-]?check|verify|verified|verification|accuracy|accurate|historical accuracy|check the facts|check accuracy|double check|cross[\s-]?check|tama ba|tamang impormasyon|suriin|i-check|i-verify|siguraduhin|kumpirmahin|totoo ba|may mali ba|historical details)\b/i;
+
+  const researchIntent =
+    /\b(compare|comparison|versus|vs\.?|differences|pros and cons|evidence|sources|references|study|studies|statistics|data|report|analysis|analysis of|ipaliwanag nang detalyado|ikumpara|pagkakaiba|mga sanggunian|ebidensya)\b/i;
+
+  return (
+    explicitSearch.test(text) ||
+    currentInformation.test(text) ||
+    factChecking.test(text) ||
+    (
+      detailedResearch.test(text) &&
+      (researchIntent.test(text) ||
+        /\b(who|what|when|where|why|how|sino|ano|kailan|saan|bakit|paano|explain|ipaliwanag|tungkol|about)\b/i.test(text))
+    ) ||
+    (detailedResearch.test(text) && text.length > 100)
+  );
+}
+
+
+// ========================================
+// DETECT IMAGE & VIDEO SEARCH
+// ========================================
+
+function needsPhotoSearch(message) {
+  return /\b(photo|photos|picture|pictures|image|images|larawan|litrato|itsura|wallpaper|wallpapers|pics|pic|png|jpg|jpeg|meme|memes|poster|logo|diagram|map|mapa|fanart|artwork|drawing)\b/i
+    .test(String(message || "").trim());
+}
+
+function needsVideoSearch(message) {
+  return /\b(video|videos|vid|vids|youtube|yt|watch|panoorin|mapapanood|trailer|trailers|clip|clips|tutorial|tutorials|gameplay|music video|mv|vlog|episode|documentary|highlights)\b/i
+    .test(String(message || "").trim());
+}
+
+function cleanMediaQuery(message) {
+  return String(message || "")
+    .replace(/^(?:solomon[,\s]*)?(?:please\s+|pwede\s+(?:bang\s+)?|paki[- ]?)?(?:search\s+for|search|hanapan\s+mo\s+ako\s+ng|hanapan\s+ako\s+ng|maghanap\s+ka\s+ng|maghanap\s+ng|hanapin\s+mo\s+(?:ang|yung)?|hanapin\s+(?:ang|yung)?|pakita\s+mo\s+(?:ang|yung)?|ipakita\s+mo|tingin\s+ng|patingin\s+ng|find\s+me|find|look\s+up|show\s+me|give\s+me)\s*/i, '')
+    .replace(/\b(photos?|pictures?|images?|larawan|litrato|wallpapers?|pics?|videos?|vids?|youtube|clips?|panoorin|sa\s+internet|online)\b/gi, '')
+    .replace(/\.(png|jpg|jpeg|webp|mp4)\b/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function cleanPhotoQuery(message) {
+  return cleanMediaQuery(message);
+}
+
+
+// ========================================
+// DISPLAY WEB SOURCES
+// ========================================
+
+function addSources(container, results) {
+  if (!results || !results.length) return;
+
+  const heading = document.createElement("p");
+  heading.textContent = "🔎 Mga nahanap na websites:";
+  heading.style.fontWeight = "bold";
+  container.appendChild(heading);
+
+  results.forEach(item => {
+    try {
+      const url = new URL(item.url);
+      if (!["https:", "http:"].includes(url.protocol)) return;
+
+      const card = document.createElement("div");
+      card.style.margin = "10px 0";
+      card.style.padding = "12px";
+      card.style.background = "var(--surface-soft)";
+      card.style.border = "1px solid var(--border)";
+      card.style.borderRadius = "12px";
+
+      const link = document.createElement("a");
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = item.title || "Open website";
+      link.style.color = "var(--accent)";
+      link.style.fontWeight = "bold";
+
+      const description = document.createElement("p");
+      description.textContent = item.content || "";
+      description.style.color = "var(--muted)";
+      description.style.fontSize = "13px";
+      description.style.margin = "6px 0 0";
+
+      const date = document.createElement("div");
+      date.className = "source-date";
+      date.textContent = item.published_date
+        ? "Published: " + item.published_date
+        : "Publication date unavailable";
+
+      card.append(link, description, date);
+      container.appendChild(card);
+    } catch (error) {
+      console.warn("Invalid search result URL");
+    }
+  });
+}
+
+
+// ========================================
+// IMAGE VIEWER
+// ========================================
+
+let activeImageUrl = "";
+let activeImageSource = "";
+
+function openImageViewer(imageUrl, sourceUrl = "") {
+  activeImageUrl = imageUrl;
+  activeImageSource = sourceUrl || imageUrl;
+
+  document.getElementById("viewerImage").src = imageUrl;
+  document.getElementById("imageViewer").classList.add("active");
+  hideImageContextMenu();
+}
+
+function closeImageViewer() {
+  document.getElementById("imageViewer").classList.remove("active");
+  document.getElementById("viewerImage").src = "";
+}
+
+function hideImageContextMenu() {
+  document.getElementById("imageContextMenu").style.display = "none";
+}
+
+function showImageContextMenu(event, imageUrl, sourceUrl) {
+  event.preventDefault();
+
+  activeImageUrl = imageUrl;
+  activeImageSource = sourceUrl || imageUrl;
+
+  const menu = document.getElementById("imageContextMenu");
+  menu.style.left = Math.min(event.clientX, window.innerWidth - 210) + "px";
+  menu.style.top = Math.min(event.clientY, window.innerHeight - 200) + "px";
+  menu.style.display = "block";
+}
+
+async function downloadActiveImage() {
+  if (!activeImageUrl) return;
+
+  try {
+    const result = await window.solomon.downloadImage(activeImageUrl);
+
+    if (result.canceled) return;
+
+    if (result.error) {
+      alert("Hindi ma-download ang image: " + result.error);
+      return;
+    }
+
+    if (result.success) {
+      alert("Na-save ang image sa:\n" + result.filePath);
+    }
+  } catch (error) {
+    alert("Download error: " + error.message);
+  }
+}
+
+document.getElementById("viewerClose")
+  .addEventListener("click", closeImageViewer);
+
+document.getElementById("imageViewer")
+  .addEventListener("click", event => {
+    if (event.target.id === "imageViewer") closeImageViewer();
+  });
+
+document.getElementById("viewerDownload")
+  .addEventListener("click", downloadActiveImage);
+
+document.getElementById("contextZoom")
+  .addEventListener("click", () => openImageViewer(activeImageUrl, activeImageSource));
+
+document.getElementById("contextDownload")
+  .addEventListener("click", downloadActiveImage);
+
+document.getElementById("contextSource")
+  .addEventListener("click", () => {
+    if (activeImageSource) window.open(activeImageSource, "_blank", "noopener");
+    hideImageContextMenu();
+  });
+
+document.getElementById("contextCopy")
+  .addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(activeImageUrl);
+    } catch (error) {
+      console.error("Copy image link failed:", error);
+    }
+    hideImageContextMenu();
+  });
+
+document.addEventListener("click", event => {
+  if (!event.target.closest("#imageContextMenu")) hideImageContextMenu();
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeImageViewer();
+    hideImageContextMenu();
+  }
+});
+
+
+// ========================================
+// INTERNET IMAGE GALLERY
+// ========================================
+
+function addInternetImageResults(container, images) {
+  if (!images || !images.length) return false;
+
+  const heading = document.createElement("p");
+  heading.className = "photo-heading";
+  heading.textContent = "🌐 Mga larawan mula sa internet:";
+  container.appendChild(heading);
+
+  const grid = document.createElement("div");
+  grid.className = "photo-grid";
+
+  let visibleCount = 6;
+  const imageCards = [];
+
+  images.forEach(item => {
+    try {
+      const imageUrl = new URL(item.imageUrl);
+      if (!["https:", "http:"].includes(imageUrl.protocol)) return;
+
+      let sourceUrl = imageUrl.href;
+
+      try {
+        const parsedSource = new URL(item.sourceUrl);
+        if (["https:", "http:"].includes(parsedSource.protocol)) {
+          sourceUrl = parsedSource.href;
+        }
+      } catch (error) {}
+
+      const card = document.createElement("div");
+      card.className = "photo-card";
+
+      const image = document.createElement("img");
+      image.alt = item.description || "Internet image result";
+      image.loading = "lazy";
+      image.referrerPolicy = "no-referrer";
+
+      image.addEventListener("click", () => openImageViewer(imageUrl.href, sourceUrl));
+      image.addEventListener("contextmenu", event =>
+        showImageContextMenu(event, imageUrl.href, sourceUrl)
+      );
+
+      image.onload = () => {
+        if (image.naturalWidth < 100 || image.naturalHeight < 100) {
+          card.remove();
+          updateGallery();
+        }
+      };
+
+      image.onerror = () => {
+        card.remove();
+        updateGallery();
+      };
+
+      imageCards.push(card);
+      grid.appendChild(card);
+      card.appendChild(image);
+      image.src = imageUrl.href;
+    } catch (error) {
+      console.warn("Invalid image result URL", error);
+    }
+  });
+
+  if (!imageCards.length) return false;
+  container.appendChild(grid);
+
+  const toggleButton = document.createElement("button");
+  toggleButton.type = "button";
+  toggleButton.style.cssText = `
+    display:block;margin:16px auto;padding:9px 22px;
+    background:transparent;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;
+    cursor:pointer;font-size:13px;
+  `;
+
+  toggleButton.onclick = () => {
+    visibleCount = visibleCount === 6 ? imageCards.length : 6;
+    updateGallery();
+  };
+
+  function updateGallery() {
+    const validCards = imageCards.filter(card => card.isConnected);
+
+    validCards.forEach((card, index) => {
+      card.style.display = index < visibleCount ? "" : "none";
+    });
+
+    if (validCards.length <= 6) {
+      toggleButton.style.display = "none";
+    } else {
+      toggleButton.style.display = "block";
+      toggleButton.textContent = visibleCount === 6
+        ? `Show All Images (${validCards.length}) ↓`
+        : "Show Less ↑";
+    }
+  }
+
+  container.appendChild(toggleButton);
+  updateGallery();
+  return true;
+}
+
+
+// ========================================
+// UNSPLASH PHOTO GALLERY
+// ========================================
+
+function addPhotoResults(container, photos) {
+  if (!photos || !photos.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "Walang nakitang larawan. Subukan ang ibang search.";
+    container.appendChild(empty);
+    return;
+  }
+
+  const heading = document.createElement("p");
+  heading.className = "photo-heading";
+  heading.textContent = "📷 Mga larawan mula sa Unsplash:";
+  container.appendChild(heading);
+
+  const grid = document.createElement("div");
+  grid.className = "photo-grid";
+
+  photos.forEach(photo => {
+    const card = document.createElement("div");
+    card.className = "photo-card";
+
+    const image = document.createElement("img");
+    image.src = photo.imageUrl;
+    image.alt = photo.description || "Unsplash photo";
+    image.loading = "lazy";
+
+    image.addEventListener("click", () =>
+      openImageViewer(photo.imageUrl, photo.photoUrl)
+    );
+
+    image.addEventListener("contextmenu", event =>
+      showImageContextMenu(event, photo.imageUrl, photo.photoUrl)
+    );
+
+    card.appendChild(image);
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+}
+
+
+// ========================================
+// VIDEO GALLERY
+// ========================================
+
+function addVideoResults(container, videos) {
+  if (!videos || !videos.length) return false;
+
+  const heading = document.createElement("p");
+  heading.className = "photo-heading";
+  heading.textContent = "🎬 Mga nahanap na videos:";
+  container.appendChild(heading);
+
+  const grid = document.createElement("div");
+  grid.className = "video-grid";
+
+  let visibleCount = 6;
+  const cards = [];
+
+  videos.forEach(video => {
+    try {
+      const videoUrl = new URL(video.url);
+      if (!["http:", "https:"].includes(videoUrl.protocol)) return;
+
+      const card = document.createElement("a");
+      card.className = "video-card";
+      card.href = videoUrl.href;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "video-thumb-wrap";
+
+      if (video.thumbnailUrl) {
+        const img = document.createElement("img");
+        img.src = video.thumbnailUrl;
+        img.alt = video.title || "Video thumbnail";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        thumbWrap.appendChild(img);
+      }
+
+      const playBadge = document.createElement("div");
+      playBadge.className = "video-play-badge";
+      playBadge.textContent = "▶";
+      thumbWrap.appendChild(playBadge);
+
+      if (video.duration) {
+        const badge = document.createElement("span");
+        badge.className = "video-duration";
+        badge.textContent = video.duration;
+        thumbWrap.appendChild(badge);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "video-meta";
+
+      const title = document.createElement("div");
+      title.className = "video-title";
+      title.textContent = video.title || "Open Video";
+
+      const sub = document.createElement("div");
+      sub.className = "video-sub";
+      sub.textContent = [video.channel, video.published].filter(Boolean).join(" • ") || "Video";
+
+      meta.append(title, sub);
+      card.append(thumbWrap, meta);
+      grid.appendChild(card);
+      cards.push(card);
+    } catch (err) {
+      console.warn("Invalid video URL", err);
+    }
+  });
+
+  if (!cards.length) return false;
+  container.appendChild(grid);
+
+  if (cards.length > 6) {
+    const toggleBtn = document.createElement("button");
+    toggleBtn.type = "button";
+    toggleBtn.style.cssText = `
+      display:block;margin:16px auto;padding:9px 22px;
+      background:transparent;color:var(--muted);
+      border:1px solid var(--border);border-radius:999px;
+      cursor:pointer;font-size:13px;
+    `;
+
+    const updateVideos = () => {
+      cards.forEach((c, idx) => {
+        c.style.display = idx < visibleCount ? "" : "none";
+      });
+      toggleBtn.textContent = visibleCount === 6
+        ? `Show All Videos (${cards.length}) ↓`
+        : "Show Less ↑";
+    };
+
+    toggleBtn.onclick = () => {
+      visibleCount = visibleCount === 6 ? cards.length : 6;
+      updateVideos();
+    };
+
+    container.appendChild(toggleBtn);
+    updateVideos();
+  }
+
+  return true;
+}
+
+
+// ========================================
+// MAIN CHAT
+// ========================================
+
+async function sendMessage() {
+  const input = document.getElementById("prompt");
+  const button = document.getElementById("sendButton");
+  const value = input.value.trim();
+
+  if (!value || button.disabled) return;
+
+  document.getElementById("welcome").style.display = "none";
+
+  const messages = document.getElementById("messages");
+  const chat = document.getElementById("chat");
+
+  const user = document.createElement("div");
+  user.className = "message user";
+  user.textContent = value;
+  messages.appendChild(user);
+
+  input.value = "";
+  button.disabled = true;
+
+  const reply = document.createElement("div");
+  reply.className = "message bot";
+  reply.textContent = "Solomon is thinking...";
+  messages.appendChild(reply);
+  chat.scrollTop = chat.scrollHeight;
+
+  conversationHistory.push({ role: "user", content: value });
+
+  try {
+    let promptForAI = value;
+    let searchResults = [];
+    let searchError = null;
+
+    if (needsWebSearch(value)) {
+      reply.textContent = "🔎 Solomon is searching the internet...";
+
+      try {
+        const search = await window.solomon.searchWeb(value);
+
+        if (search.error) searchError = search.error;
+        else searchResults = search.results || [];
+      } catch (error) {
+        searchError = error.message;
+      }
+
+      if (searchResults.length) {
+        promptForAI =
+          "Sagutin ang tanong gamit ang web search results sa ibaba. " +
+          "Gumamit ng natural at casual na Filipino o Taglish. " +
+          "Huwag mag-imbento ng impormasyon o dates. " +
+          "Banggitin kung may kulang o hindi tiyak na sources.\n\n" +
+          "USER QUESTION:\n" + value + "\n\nSEARCH RESULTS:\n" +
+          searchResults.map((item, index) =>
+            `${index + 1}. ${item.title}\n` +
+            `Published: ${item.published_date || "Unknown"}\n` +
+            `${item.content}\nSource: ${item.url}`
+          ).join("\n\n");
+      } else if (searchError) {
+        promptForAI = value +
+          "\n\nWeb search failed. Answer using your available knowledge. " +
+          "Do not pretend that the information was verified online. " +
+          "Mention that live search was unavailable if relevant.";
+      } else {
+        promptForAI = value +
+          "\n\nWalang nakuhang web search results. Sagutin gamit ang available mong kaalaman at sabihin kung may hindi makumpirma.";
+      }
+    }
+
+    reply.textContent = "Solomon is preparing your answer...";
+
+    const previousHistory = conversationHistory.slice(0, -1);
+
+    const answer = await window.solomon.sendMessage({
+      message: promptForAI,
+      history: previousHistory
+    });
+
+    const finalAnswer =
+      typeof answer === "string"
+        ? answer.trim()
+        : (
+            answer && typeof answer.content === "string"
+              ? answer.content.trim()
+              : "Walang natanggap na sagot mula kay Solomon."
+          );
+
+    reply.textContent = finalAnswer;
+
+    if (answer && typeof answer === "object" && answer.attachment) {
+      addOfficeAttachment(reply, answer.attachment);
+    }
+
+    conversationHistory.push({ role: "assistant", content: finalAnswer });
+
+    if (conversationHistory.length > 20) {
+      conversationHistory = conversationHistory.slice(-20);
+    }
+
+    if (searchResults.length) {
+      addSources(reply, searchResults);
+    } else if (searchError) {
+      const warning = document.createElement("p");
+      warning.style.color = "#b7791f";
+      warning.style.fontSize = "12px";
+      warning.textContent = "⚠️ Web search unavailable: " + searchError;
+      reply.appendChild(warning);
+    }
+
+    if (needsPhotoSearch(value)) {
+      const photoQuery = cleanPhotoQuery(value) || value;
+
+      const imageHeading = document.createElement("p");
+      imageHeading.className = "photo-heading";
+      imageHeading.textContent = "🌐 Searching images...";
+      reply.appendChild(imageHeading);
+
+      let internetImages = [];
+      let imageSearchError = null;
+
+      try {
+        const imageSearch = await window.solomon.searchImages(photoQuery);
+
+        if (imageSearch && !imageSearch.error) {
+          internetImages = imageSearch.images || [];
+        } else if (imageSearch && imageSearch.error) {
+          imageSearchError = imageSearch.error;
+        }
+      } catch (error) {
+        imageSearchError = error.message;
+      }
+
+      if (internetImages.length) {
+        imageHeading.remove();
+        addInternetImageResults(reply, internetImages);
+      } else {
+        imageHeading.textContent =
+          "Walang internet image preview. Sinusubukan ang Unsplash...";
+
+        try {
+          const fallback = await window.solomon.searchPhotos(photoQuery);
+
+          if (fallback.error) {
+            imageHeading.textContent =
+              "Hindi available ang image search: " +
+              (imageSearchError || fallback.error);
+          } else if (fallback.photos && fallback.photos.length) {
+            imageHeading.remove();
+            addPhotoResults(reply, fallback.photos);
+          } else {
+            imageHeading.textContent = "Walang nakitang larawan.";
+          }
+        } catch (error) {
+          imageHeading.textContent =
+            "Hindi available ang image search: " + error.message;
+        }
+      }
+    }
+
+    if (needsVideoSearch(value)) {
+      const videoQuery = cleanMediaQuery(value) || value;
+
+      const videoHeading = document.createElement("p");
+      videoHeading.className = "photo-heading";
+      videoHeading.textContent = "🎬 Searching videos...";
+      reply.appendChild(videoHeading);
+
+      try {
+        const videoSearch = await window.solomon.searchVideos(videoQuery);
+
+        if (videoSearch && Array.isArray(videoSearch.videos) && videoSearch.videos.length) {
+          videoHeading.remove();
+          addVideoResults(reply, videoSearch.videos);
+        } else if (videoSearch && videoSearch.error) {
+          videoHeading.textContent = "Hindi available ang video search: " + videoSearch.error;
+        } else {
+          videoHeading.textContent = "Walang nakitang video.";
+        }
+      } catch (error) {
+        videoHeading.textContent = "Video search error: " + error.message;
+      }
+    }
+
+  } catch (error) {
+    console.error("Solomon error:", error);
+    reply.textContent =
+      "May problema habang sumasagot si Solomon: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Send ➤";
+    input.focus();
+    chat.scrollTop = chat.scrollHeight;
+  }
+}
+
+
+// ========================================
+// OFFICE ATTACHMENT CARD
+// ========================================
+
+function addOfficeAttachment(container, attachment) {
+  if (!attachment || !attachment.id) return;
+
+  const formats = {
+    word: { label: "W", className: "office-word", type: "Microsoft Word Document" },
+    excel: { label: "X", className: "office-excel", type: "Microsoft Excel Workbook" },
+    powerpoint: { label: "P", className: "office-powerpoint", type: "Microsoft PowerPoint Presentation" },
+    pdf: { label: "PDF", className: "office-pdf", type: "PDF Document" }
+  };
+
+  const config = formats[attachment.format];
+  if (!config) return;
+
+  const card = document.createElement("div");
+  card.className = "office-attachment";
+
+  const icon = document.createElement("div");
+  icon.className = `office-icon ${config.className}`;
+  icon.textContent = config.label;
+
+  const info = document.createElement("div");
+  info.className = "office-file-info";
+
+  const fileName = document.createElement("div");
+  fileName.className = "office-file-name";
+  fileName.textContent = attachment.fileName || "Office Document";
+
+  const fileType = document.createElement("div");
+  fileType.className = "office-file-type";
+  fileType.textContent = config.type;
+
+  info.append(fileName, fileType);
+
+  const downloadButton = document.createElement("button");
+  downloadButton.className = "office-download";
+  downloadButton.textContent = "⬇ Download";
+
+  downloadButton.addEventListener("click", async () => {
+    downloadButton.disabled = true;
+    downloadButton.textContent = "Preparing...";
+
+    try {
+      const result = await window.solomon.downloadAttachment(attachment.id);
+
+      if (result.canceled) {
+        downloadButton.textContent = "⬇ Download";
+        return;
+      }
+
+      if (result.error) {
+        alert("Download error: " + result.error);
+        downloadButton.textContent = "⬇ Download";
+        return;
+      }
+
+      if (result.success) downloadButton.textContent = "✓ Downloaded";
+    } catch (error) {
+      alert("Download error: " + error.message);
+      downloadButton.textContent = "⬇ Download";
+    } finally {
+      downloadButton.disabled = false;
+    }
+  });
+
+  card.append(icon, info, downloadButton);
+  container.appendChild(card);
+}
+
+
+// ========================================
+// NAVIGATION (CHAT / CALENDAR)
+// ========================================
+
+const calendarButton = document.getElementById("calendarButton");
+const newChatButton = document.getElementById("newChatButton");
+
+const chatSection = document.getElementById("chat");
+const bottomSection = document.querySelector(".bottom");
+const calendarPanel = document.getElementById("calendarPanel");
+const headerTitle = document.getElementById("headerTitle");
+const headerSubtitle = document.getElementById("headerSubtitle");
+
+function showChatPanel() {
+  chatSection.style.display = "block";
+  bottomSection.style.display = "block";
+  calendarPanel.classList.remove("active");
+
+  newChatButton.classList.add("active");
+  calendarButton.classList.remove("active");
+
+  headerTitle.textContent = "Solomon Assistant";
+  headerSubtitle.textContent = "Personal AI Assistant";
+}
+
+function showCalendarPanel() {
+  chatSection.style.display = "none";
+  bottomSection.style.display = "none";
+  calendarPanel.classList.add("active");
+
+  newChatButton.classList.remove("active");
+  calendarButton.classList.add("active");
+
+  headerTitle.textContent = "Calendar Scheduler";
+  headerSubtitle.textContent = "Pinned events, notes, day colors & alarms";
+
+  loadCalendarEvents();
+}
+
+newChatButton.addEventListener("click", () => {
+  showChatPanel();
+  resetConversation();
+});
+
+calendarButton.addEventListener("click", showCalendarPanel);
+
+
+// ========================================
+// CALENDAR SCHEDULER + PIN + NOTE + ALARM
+// ========================================
+
+const COLOR_STORAGE_KEY = "solomon.calendar.colors.v1";
+let currentMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedDate = toYmd(new Date());
+let eventsCache = [];
+let activeAlarmEvent = null;
+
+const colorConfig = loadColorConfig();
+
+function toYmd(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, (m) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+function loadColorConfig() {
+  try {
+    return {
+      monFriRed: true,
+      weekdayColor: "#ef4444",
+      dateColors: {},
+      ...JSON.parse(localStorage.getItem(COLOR_STORAGE_KEY) || "{}")
+    };
+  } catch {
+    return { monFriRed: true, weekdayColor: "#ef4444", dateColors: {} };
+  }
+}
+
+function saveColorConfig() {
+  try {
+    localStorage.setItem(COLOR_STORAGE_KEY, JSON.stringify(colorConfig));
+  } catch {}
+}
+
+function getDateColor(ymd) {
+  if (colorConfig.dateColors && colorConfig.dateColors[ymd]) {
+    return colorConfig.dateColors[ymd];
+  }
+  const [y, m, d] = ymd.split("-").map(Number);
+  const day = new Date(y, (m || 1) - 1, d || 1).getDay();
+  if (colorConfig.monFriRed && day >= 1 && day <= 5) {
+    return colorConfig.weekdayColor || "#ef4444";
+  }
+  return "#cbd5e1";
+}
+
+function playAlarmBeep() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  try {
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = 880;
+    gain.gain.value = 0.16;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => {
+      osc.stop();
+      ctx.close();
+    }, 950);
+  } catch {}
+}
+
+function openAlarmModal(item) {
+  activeAlarmEvent = item;
+  document.getElementById("calAlarmTitle").textContent = item.title || "Scheduled Event";
+  document.getElementById("calAlarmMeta").textContent = `${item.date || ""} • ${item.time || ""}`;
+  document.getElementById("calAlarmNote").textContent = item.note || "No note.";
+  document.getElementById("calAlarmModal").hidden = false;
+  playAlarmBeep();
+}
+
+function closeAlarmModal() {
+  activeAlarmEvent = null;
+  document.getElementById("calAlarmModal").hidden = true;
+}
+
+function renderPinned() {
+  const box = document.getElementById("calPinnedList");
+  const pinned = eventsCache.filter((e) => e.pinned && !e.done);
+  if (!pinned.length) {
+    box.innerHTML = '<span style="font-size:12px;color:var(--muted);">Walang naka-pin na event.</span>';
+    return;
+  }
+  box.innerHTML = pinned.map((e) => `
+    <div class="cal-pin-chip">
+      <strong>📌 ${escapeHtml(e.title)}</strong> (${escapeHtml(e.date)} ${escapeHtml(e.time)})
+      ${e.note ? `<div style="color:var(--muted);margin-top:2px;">${escapeHtml(e.note)}</div>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderGrid() {
+  const grid = document.getElementById("calGrid");
+  const label = document.getElementById("calMonthLabel");
+  const y = currentMonth.getFullYear();
+  const m = currentMonth.getMonth();
+  label.textContent = currentMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const prevMonthDays = new Date(y, m, 0).getDate();
+
+  const cells = [];
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = new Date(y, m - 1, prevMonthDays - i);
+    cells.push({ ymd: toYmd(d), dayNum: d.getDate(), muted: true });
+  }
+  for (let day = 1; day <= daysInMonth; day++) {
+    const d = new Date(y, m, day);
+    cells.push({ ymd: toYmd(d), dayNum: day, muted: false });
+  }
+  while (cells.length % 7 !== 0) {
+    const nextIdx = cells.length - (firstDay + daysInMonth) + 1;
+    const d = new Date(y, m + 1, nextIdx);
+    cells.push({ ymd: toYmd(d), dayNum: d.getDate(), muted: true });
+  }
+
+  grid.innerHTML = cells.map((c) => {
+    const color = getDateColor(c.ymd);
+    const dayEvents = eventsCache.filter((e) => e.date === c.ymd && !e.done);
+    const selectedClass = c.ymd === selectedDate ? "selected" : "";
+    const mutedClass = c.muted ? "muted" : "";
+    return `
+      <div class="cal-cell ${selectedClass} ${mutedClass}" data-ymd="${c.ymd}"
+           style="border-color:${color};background:${color}14;">
+        <strong style="color:${color};font-size:12px;">${c.dayNum}</strong>
+        ${dayEvents.slice(0, 2).map((e) => `
+          <div class="cal-cell-dots">${e.pinned ? "📌 " : ""}${escapeHtml(e.time)} ${escapeHtml(e.title)}</div>
+        `).join("")}
+      </div>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".cal-cell").forEach((el) => {
+    el.addEventListener("click", () => {
+      selectedDate = el.dataset.ymd;
+      document.getElementById("calDateInput").value = selectedDate;
+      document.getElementById("calDayColorPicker").value =
+        colorConfig.dateColors?.[selectedDate] || getDateColor(selectedDate);
+      renderGrid();
+      renderDayEvents();
+    });
+  });
+}
+
+function renderDayEvents() {
+  document.getElementById("calSelectedLabel").textContent = `Schedule • ${selectedDate}`;
+  const listEl = document.getElementById("calDayEvents");
+  const items = eventsCache.filter((e) => e.date === selectedDate);
+  if (!items.length) {
+    listEl.innerHTML = '<div style="font-size:13px;color:var(--muted);">Walang event sa petsang ito.</div>';
+    return;
+  }
+  listEl.innerHTML = items.map((e) => `
+    <div class="cal-event-card" data-id="${e.id}">
+      <div class="cal-event-head">
+        <strong>${e.pinned ? "📌 " : ""}${escapeHtml(e.title)}</strong>
+        <span style="font-size:12px;color:var(--muted);">${escapeHtml(e.time)} ${e.alarmEnabled ? "⏰" : "🔕"}</span>
+      </div>
+      <textarea class="cal-note-edit" rows="2" placeholder="Add/edit note...">${escapeHtml(e.note || "")}</textarea>
+      <div class="cal-event-actions">
+        <button type="button" class="secondary act-pin">${e.pinned ? "Unpin" : "Pin"}</button>
+        <button type="button" class="secondary act-note">Save Note</button>
+        <button type="button" class="secondary act-alarm">${e.alarmEnabled ? "Alarm Off" : "Alarm On"}</button>
+        <button type="button" class="danger act-del">Delete</button>
+      </div>
+    </div>
+  `).join("");
+
+  listEl.querySelectorAll(".cal-event-card").forEach((card) => {
+    const id = card.dataset.id;
+    const item = items.find((x) => x.id === id);
+    card.querySelector(".act-pin").addEventListener("click", async () => {
+      await refreshCalendar(await window.solomon.calendar.update(id, { pinned: !item.pinned }));
+    });
+    card.querySelector(".act-note").addEventListener("click", async () => {
+      const note = card.querySelector(".cal-note-edit").value.trim();
+      await refreshCalendar(await window.solomon.calendar.update(id, { note }));
+    });
+    card.querySelector(".act-alarm").addEventListener("click", async () => {
+      await refreshCalendar(await window.solomon.calendar.update(id, {
+        alarmEnabled: !item.alarmEnabled,
+        triggered: false
+      }));
+    });
+    card.querySelector(".act-del").addEventListener("click", async () => {
+      await refreshCalendar(await window.solomon.calendar.remove(id));
+    });
+  });
+}
+
+async function refreshCalendar(res) {
+  if (res && Array.isArray(res.events)) {
+    eventsCache = res.events;
+  }
+  renderPinned();
+  renderGrid();
+  renderDayEvents();
+}
+
+async function loadCalendarEvents() {
+  if (!window.solomon?.calendar?.list) return;
+  try {
+    const res = await window.solomon.calendar.list();
+    await refreshCalendar(res);
+  } catch (err) {
+    console.error("Calendar load error:", err);
+  }
+}
+
+function initCalendar() {
+  document.getElementById("calDateInput").value = selectedDate;
+  const toggle = document.getElementById("calMonFriRedToggle");
+  const picker = document.getElementById("calDayColorPicker");
+  toggle.checked = Boolean(colorConfig.monFriRed);
+  picker.value = colorConfig.dateColors?.[selectedDate] || colorConfig.weekdayColor || "#ef4444";
+
+  toggle.addEventListener("change", () => {
+    colorConfig.monFriRed = toggle.checked;
+    saveColorConfig();
+    renderGrid();
+  });
+
+  picker.addEventListener("input", () => {
+    colorConfig.dateColors[selectedDate] = picker.value;
+    saveColorConfig();
+    renderGrid();
+  });
+
+  document.getElementById("calClearDayColorBtn").addEventListener("click", () => {
+    delete colorConfig.dateColors[selectedDate];
+    saveColorConfig();
+    picker.value = colorConfig.weekdayColor || "#ef4444";
+    renderGrid();
+  });
+
+  document.getElementById("calPrevBtn").addEventListener("click", () => {
+    currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+    renderGrid();
+  });
+
+  document.getElementById("calNextBtn").addEventListener("click", () => {
+    currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+    renderGrid();
+  });
+
+  document.getElementById("calTodayBtn").addEventListener("click", () => {
+    const now = new Date();
+    currentMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    selectedDate = toYmd(now);
+    document.getElementById("calDateInput").value = selectedDate;
+    renderGrid();
+    renderDayEvents();
+  });
+
+  document.getElementById("calEventForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!window.solomon?.calendar?.add) return;
+    const payload = {
+      title: document.getElementById("calTitleInput").value.trim(),
+      date: document.getElementById("calDateInput").value,
+      time: document.getElementById("calTimeInput").value,
+      note: document.getElementById("calNoteInput").value.trim(),
+      pinned: document.getElementById("calPinInput").checked,
+      alarmEnabled: document.getElementById("calAlarmInput").checked
+    };
+    const res = await window.solomon.calendar.add(payload);
+    document.getElementById("calTitleInput").value = "";
+    document.getElementById("calNoteInput").value = "";
+    document.getElementById("calPinInput").checked = false;
+    await refreshCalendar(res);
+  });
+
+  document.getElementById("calSnooze5Btn").addEventListener("click", async () => {
+    if (!activeAlarmEvent) return;
+    const res = await window.solomon.calendar.snooze(activeAlarmEvent.id, 5);
+    closeAlarmModal();
+    await refreshCalendar(res);
+  });
+
+  document.getElementById("calSnooze10Btn").addEventListener("click", async () => {
+    if (!activeAlarmEvent) return;
+    const res = await window.solomon.calendar.snooze(activeAlarmEvent.id, 10);
+    closeAlarmModal();
+    await refreshCalendar(res);
+  });
+
+  document.getElementById("calDismissBtn").addEventListener("click", async () => {
+    if (!activeAlarmEvent) return;
+    const res = await window.solomon.calendar.update(activeAlarmEvent.id, { done: true });
+    closeAlarmModal();
+    await refreshCalendar(res);
+  });
+
+  if (window.solomon?.calendar?.onAlarm) {
+    window.solomon.calendar.onAlarm((item) => {
+      openAlarmModal(item);
+      loadCalendarEvents();
+    });
+  }
+
+  renderPinned();
+  renderGrid();
+  renderDayEvents();
+  loadCalendarEvents();
+}
+
+document.getElementById("prompt").addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+});
+
+initCalendar();
+</script>
+</body>
+</html>
